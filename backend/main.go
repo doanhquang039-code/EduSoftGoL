@@ -4,7 +4,9 @@ import (
 	"log"
 
 	"EduSoft/api"
+	"EduSoft/controllers"
 	"EduSoft/database"
+	"EduSoft/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -18,6 +20,9 @@ func main() {
 
 	// Connect to Database
 	database.ConnectDB()
+
+	// Seed open data from external APIs
+	utils.SeedProvincesAndDistricts()
 
 	// Run Database Migrations
 	log.Println("Skipping GORM AutoMigrate. Database migrations are managed by Flyway (see db/migration/ folder).")
@@ -43,6 +48,26 @@ func main() {
 		{
 			authGroup.POST("/register", api.Register)
 			authGroup.POST("/login", api.Login)
+		}
+
+		adminGroup := apiGroup.Group("/admin")
+		{
+			// Example: POST /api/admin/generate-mock?schools=5&teachers=20&students=100
+			adminGroup.POST("/generate-mock", api.GenerateMockData)
+		}
+
+		userGroup := apiGroup.Group("/users")
+		{
+			userGroup.GET("/", controllers.GetAllUsers)
+			userGroup.GET("/:id", controllers.GetUserByID)
+			userGroup.PUT("/:id", controllers.UpdateUser)
+			userGroup.DELETE("/:id", controllers.DeleteUser)
+		}
+
+		examGroup := apiGroup.Group("/exams")
+		{
+			examGroup.GET("/scores/:student_id", controllers.GetStudentExamHistory)
+			examGroup.GET("/analytics", controllers.GetSubjectAnalytics)
 		}
 	}
 

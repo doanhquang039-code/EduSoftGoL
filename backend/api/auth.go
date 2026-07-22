@@ -1,11 +1,13 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
 
 	"EduSoft/database"
 	"EduSoft/models"
 	"EduSoft/security"
+	"EduSoft/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -56,6 +58,20 @@ func Register(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
 		return
 	}
+
+	// Send Welcome Email asynchronously
+	go func() {
+		emailData := utils.EmailTemplate{
+			Subject: "Chào mừng đến với hệ thống EduSoft",
+			Title:   "Đăng ký tài khoản thành công",
+			Name:    user.FullName,
+			Message: "Chúc mừng bạn đã trở thành thành viên của nền tảng EduSoft. Tài khoản của bạn đã được kích hoạt thành công.",
+		}
+		if err := utils.SendEmail([]string{user.Email}, emailData); err != nil {
+			// Just log the error, don't fail the registration
+			fmt.Printf("Failed to send welcome email to %s: %v\n", user.Email, err)
+		}
+	}()
 
 	c.JSON(http.StatusCreated, gin.H{"message": "User registered successfully", "user_id": user.ID})
 }
