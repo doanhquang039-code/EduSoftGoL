@@ -8,6 +8,7 @@ import (
 	"EduSoft/database"
 	"EduSoft/models"
 	"EduSoft/security"
+	"EduSoft/services"
 
 	"github.com/brianvoe/gofakeit/v6"
 	"github.com/gin-gonic/gin"
@@ -57,6 +58,7 @@ func GenerateMockData(c *gin.Context) {
 			Role:     "Teacher",
 		}
 		database.DB.Create(&user)
+		_ = services.AssignRole(user.ID, "Teacher")
 
 		// Create Profile
 		school := schools[gofakeit.Number(0, len(schools)-1)]
@@ -79,6 +81,7 @@ func GenerateMockData(c *gin.Context) {
 			Role:     "Student",
 		}
 		database.DB.Create(&user)
+		_ = services.AssignRole(user.ID, "Student")
 
 		// Create Profile
 		school := schools[gofakeit.Number(0, len(schools)-1)]

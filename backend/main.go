@@ -6,6 +6,7 @@ import (
 	"EduSoft/api"
 	"EduSoft/controllers"
 	"EduSoft/database"
+	"EduSoft/middleware"
 	"EduSoft/utils"
 
 	"github.com/gin-gonic/gin"
@@ -13,72 +14,100 @@ import (
 )
 
 func main() {
-	// Load .env file
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found")
 	}
 
-	// Connect to Database
 	database.ConnectDB()
-
-	// Seed open data from external APIs
 	utils.SeedProvincesAndDistricts()
 
-	// Run Database Migrations
 	log.Println("Skipping GORM AutoMigrate. Database migrations are managed by Flyway (see db/migration/ folder).")
-	// err := database.DB.AutoMigrate(&models.School{}, &models.User{})
-	// if err != nil {
-	// 	log.Fatalf("Migration failed: %v", err)
-	// }
-	// log.Println("Database migration completed!")
 
-	// Setup Router
 	r := gin.Default()
 
-	// 1. Phục vụ các API
 	apiGroup := r.Group("/api")
 	{
 		apiGroup.GET("/ping", func(c *gin.Context) {
-			c.JSON(200, gin.H{
-				"message": "pong",
-			})
+			c.JSON(200, gin.H{"message": "pong"})
 		})
-		
+
 		authGroup := apiGroup.Group("/auth")
 		{
 			authGroup.POST("/register", api.Register)
 			authGroup.POST("/login", api.Login)
+			authGroup.POST("/request-teacher", api.RequestTeacherAccount)
+			authGroup.GET("/me", middleware.AuthRequired(), api.Me)
 		}
 
 		adminGroup := apiGroup.Group("/admin")
+		adminGroup.Use(middleware.AuthRequired(), middleware.RequirePermission("admin:mock"))
 		{
-			// Example: POST /api/admin/generate-mock?schools=5&teachers=20&students=100
 			adminGroup.POST("/generate-mock", api.GenerateMockData)
 		}
 
 		userGroup := apiGroup.Group("/users")
+		userGroup.Use(middleware.AuthRequired())
 		{
-			userGroup.GET("/", controllers.GetAllUsers)
-			userGroup.GET("/:id", controllers.GetUserByID)
-			userGroup.PUT("/:id", controllers.UpdateUser)
-			userGroup.DELETE("/:id", controllers.DeleteUser)
+			userGroup.GET("/", middleware.RequirePermission("users:read"), controllers.GetAllUsers)
+			userGroup.GET("/:id", middleware.RequirePermission("users:read"), controllers.GetUserByID)
+			userGroup.PUT("/:id", middleware.RequirePermission("users:write"), controllers.UpdateUser)
+			userGroup.DELETE("/:id", middleware.RequirePermission("users:delete"), controllers.DeleteUser)
 		}
 
 		examGroup := apiGroup.Group("/exams")
+		examGroup.Use(middleware.AuthRequired())
 		{
-			examGroup.GET("/scores/:student_id", controllers.GetStudentExamHistory)
-			examGroup.GET("/analytics", controllers.GetSubjectAnalytics)
+			examGroup.GET("/scores/:student_id", middleware.RequirePermission("exams:read"), controllers.GetStudentExamHistory)
+			examGroup.GET("/analytics", middleware.RequirePermission("exams:analytics"), controllers.GetSubjectAnalytics)
+		}
+
+		facultyGroup := apiGroup.Group("/faculties")
+		facultyGroup.Use(middleware.AuthRequired())
+		{
+			facultyGroup.GET("/", middleware.RequirePermission("faculties:read"), controllers.ListFaculties)
+			facultyGroup.GET("/:id", middleware.RequirePermission("faculties:read"), controllers.GetFaculty)
+			facultyGroup.POST("/", middleware.RequirePermission("faculties:write"), controllers.CreateFaculty)
+			facultyGroup.PUT("/:id", middleware.RequirePermission("faculties:write"), controllers.UpdateFaculty)
+			facultyGroup.DELETE("/:id", middleware.RequirePermission("faculties:write"), controllers.DeleteFaculty)
+		}
+
+		classGroup := apiGroup.Group("/classes")
+		classGroup.Use(middleware.AuthRequired())
+		{
+			classGroup.GET("/academic-years", middleware.RequirePermission("classes:read"), controllers.ListAcademicYears)
+			classGroup.GET("/", middleware.RequirePermission("classes:read"), controllers.ListClasses)
+			classGroup.GET("/:id", middleware.RequirePermission("classes:read"), controllers.GetClass)
+			classGroup.POST("/", middleware.RequirePermission("classes:write"), controllers.CreateClass)
+			classGroup.PUT("/:id", middleware.RequirePermission("classes:write"), controllers.UpdateClass)
+			classGroup.DELETE("/:id", middleware.RequirePermission("classes:write"), controllers.DeleteClass)
+		}
+
+		examRoomGroup := apiGroup.Group("/exam-rooms")
+		examRoomGroup.Use(middleware.AuthRequired())
+		{
+			examRoomGroup.GET("/", middleware.RequirePermission("exam_rooms:read"), controllers.ListExamRooms)
+			examRoomGroup.GET("/:id", middleware.RequirePermission("exam_rooms:read"), controllers.GetExamRoom)
+			examRoomGroup.POST("/", middleware.RequirePermission("exam_rooms:write"), controllers.CreateExamRoom)
+			examRoomGroup.PUT("/:id", middleware.RequirePermission("exam_rooms:write"), controllers.UpdateExamRoom)
+			examRoomGroup.DELETE("/:id", middleware.RequirePermission("exam_rooms:write"), controllers.DeleteExamRoom)
+		}
+
+		mockExamGroup := apiGroup.Group("/mock-exams")
+		mockExamGroup.Use(middleware.AuthRequired())
+		{
+			mockExamGroup.GET("/", middleware.RequirePermission("mock_exams:read"), controllers.ListMockExams)
+			mockExamGroup.GET("/:id", middleware.RequirePermission("mock_exams:read"), controllers.GetMockExam)
+			mockExamGroup.POST("/", middleware.RequirePermission("mock_exams:write"), controllers.CreateMockExam)
+			mockExamGroup.PUT("/:id", middleware.RequirePermission("mock_exams:write"), controllers.UpdateMockExam)
+			mockExamGroup.DELETE("/:id", middleware.RequirePermission("mock_exams:write"), controllers.DeleteMockExam)
 		}
 	}
 
-	// 2. Phục vụ giao diện tĩnh của ReactJS (Frontend)
-	// Trỏ tới thư mục dist của frontend sau khi chạy npm run build
 	r.Static("/assets", "../frontend/dist/assets")
 	r.NoRoute(func(c *gin.Context) {
 		c.File("../frontend/dist/index.html")
 	})
 
-	// Run Server
 	port := "8080"
 	log.Printf("Server running on port %s", port)
 	r.Run(":" + port)

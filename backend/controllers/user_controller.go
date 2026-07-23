@@ -5,6 +5,7 @@ import (
 
 	"EduSoft/database"
 	"EduSoft/models"
+	"EduSoft/services"
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,14 +13,12 @@ import (
 // GetAllUsers retrieves all users from the database
 func GetAllUsers(c *gin.Context) {
 	var users []models.User
-	
-	// Preload profiles if needed, but for now just get users
+
 	if err := database.DB.Find(&users).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve users"})
 		return
 	}
 
-	// Remove passwords from response for security
 	for i := range users {
 		users[i].Password = ""
 	}
@@ -37,7 +36,7 @@ func GetUserByID(c *gin.Context) {
 		return
 	}
 
-	user.Password = "" // Hide password
+	user.Password = ""
 	c.JSON(http.StatusOK, gin.H{"data": user})
 }
 
@@ -62,7 +61,6 @@ func UpdateUser(c *gin.Context) {
 		return
 	}
 
-	// Update fields
 	if input.FullName != "" {
 		user.FullName = input.FullName
 	}
@@ -70,6 +68,14 @@ func UpdateUser(c *gin.Context) {
 		user.Email = input.Email
 	}
 	if input.Role != "" {
+		if err := services.EnsureRoleExists(input.Role); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Role does not exist"})
+			return
+		}
+		if err := services.AssignRole(user.ID, input.Role); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update role"})
+			return
+		}
 		user.Role = input.Role
 	}
 

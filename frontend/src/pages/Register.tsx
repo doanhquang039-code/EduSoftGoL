@@ -7,9 +7,15 @@ export default function Register() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('Student');
+  const [educationLevel, setEducationLevel] = useState('Tiểu học');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  
+  // Teacher request states
+  const [showTeacherRequest, setShowTeacherRequest] = useState(false);
+  const [teacherPhone, setTeacherPhone] = useState('');
+  const [requestMessage, setRequestMessage] = useState('');
+  
   const navigate = useNavigate();
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -18,11 +24,38 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await api.post('/auth/register', { full_name: fullName, email, password, role });
-      alert('Registration successful! Please login.');
-      navigate('/'); // Redirect to login
+      await api.post('/auth/register', { 
+        full_name: fullName, 
+        email, 
+        password, 
+        education_level: educationLevel 
+      });
+      alert('Đăng ký thành công! Vui lòng đăng nhập.');
+      navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Registration failed. Please try again.');
+      setError(err.response?.data?.error || 'Đăng ký thất bại. Vui lòng thử lại.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTeacherRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setRequestMessage('');
+    setLoading(true);
+
+    try {
+      await api.post('/auth/request-teacher', {
+        full_name: fullName,
+        email,
+        phone: teacherPhone,
+        education_level: educationLevel
+      });
+      setRequestMessage('Yêu cầu của bạn đã được gửi thành công.');
+      setShowTeacherRequest(false);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Gửi yêu cầu thất bại. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -33,18 +66,19 @@ export default function Register() {
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
         <UserPlus size={48} color="#a78bfa" />
       </div>
-      <h2 className="auth-title">Create Account</h2>
-      <p className="auth-subtitle">Join the EduSoft ecosystem today.</p>
+      <h2 className="auth-title">Tạo Tài Khoản</h2>
+      <p className="auth-subtitle">Tham gia hệ sinh thái EduSoft ngay hôm nay.</p>
 
       {error && <div className="error-message">{error}</div>}
+      {requestMessage && <div style={{ color: 'green', marginBottom: '1rem', textAlign: 'center' }}>{requestMessage}</div>}
 
-      <form onSubmit={handleRegister}>
+      <form onSubmit={handleRegister} style={{ display: showTeacherRequest ? 'none' : 'block' }}>
         <div className="input-group">
-          <label>Full Name</label>
+          <label>Họ và Tên</label>
           <input
             type="text"
             className="input-field"
-            placeholder="John Doe"
+            placeholder="Ví dụ: Nguyễn Văn A"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
@@ -52,11 +86,11 @@ export default function Register() {
         </div>
 
         <div className="input-group">
-          <label>Email Address</label>
+          <label>Địa chỉ Email</label>
           <input
             type="email"
             className="input-field"
-            placeholder="john@example.com"
+            placeholder="nguyenvana@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -64,7 +98,7 @@ export default function Register() {
         </div>
 
         <div className="input-group">
-          <label>Password</label>
+          <label>Mật khẩu</label>
           <input
             type="password"
             className="input-field"
@@ -77,26 +111,99 @@ export default function Register() {
         </div>
 
         <div className="input-group">
-          <label>I am a...</label>
+          <label>Cấp học</label>
           <select 
             className="input-field" 
-            value={role} 
-            onChange={(e) => setRole(e.target.value)}
+            value={educationLevel} 
+            onChange={(e) => setEducationLevel(e.target.value)}
           >
-            <option value="Student">Student</option>
-            <option value="Teacher">Teacher</option>
-            <option value="Parent">Parent</option>
-            <option value="SchoolAdmin">School Administrator</option>
+            <option value="Tiểu học">Tiểu học</option>
+            <option value="Trung học cơ sở">Trung học cơ sở</option>
+            <option value="Trung học phổ thông">Trung học phổ thông</option>
+            <option value="Đại học">Đại học</option>
           </select>
         </div>
 
         <button type="submit" className="auth-button" disabled={loading}>
-          {loading ? 'Registering...' : 'Sign Up'}
+          {loading ? 'Đang xử lý...' : 'Đăng Ký'}
         </button>
+
+        <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+          <button 
+            type="button" 
+            onClick={() => setShowTeacherRequest(true)}
+            style={{ background: 'none', border: 'none', color: '#a78bfa', textDecoration: 'underline', cursor: 'pointer' }}
+          >
+            Bạn là giáo viên? Yêu cầu cấp tài khoản
+          </button>
+        </div>
       </form>
 
+      {showTeacherRequest && (
+        <form onSubmit={handleTeacherRequest}>
+          <p style={{ marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem', color: '#666' }}>
+            Vui lòng điền thông tin để quản trị viên cấp tài khoản Giáo viên.
+          </p>
+          <div className="input-group">
+            <label>Họ và Tên</label>
+            <input
+              type="text"
+              className="input-field"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+            />
+          </div>
+          <div className="input-group">
+            <label>Email liên hệ</label>
+            <input
+              type="email"
+              className="input-field"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="input-group">
+            <label>Số điện thoại</label>
+            <input
+              type="tel"
+              className="input-field"
+              value={teacherPhone}
+              onChange={(e) => setTeacherPhone(e.target.value)}
+              required
+            />
+          </div>
+          <div className="input-group">
+            <label>Cấp học giảng dạy</label>
+            <select 
+              className="input-field" 
+              value={educationLevel} 
+              onChange={(e) => setEducationLevel(e.target.value)}
+            >
+              <option value="Tiểu học">Tiểu học</option>
+              <option value="Trung học cơ sở">Trung học cơ sở</option>
+              <option value="Trung học phổ thông">Trung học phổ thông</option>
+              <option value="Đại học">Đại học</option>
+            </select>
+          </div>
+          
+          <button type="submit" className="auth-button" disabled={loading} style={{ marginBottom: '1rem' }}>
+            {loading ? 'Đang gửi...' : 'Gửi yêu cầu'}
+          </button>
+          <button 
+            type="button" 
+            className="auth-button" 
+            style={{ backgroundColor: '#ccc' }} 
+            onClick={() => setShowTeacherRequest(false)}
+          >
+            Trở lại đăng ký
+          </button>
+        </form>
+      )}
+
       <div className="auth-links">
-        Already have an account? <Link to="/">Login here</Link>
+        Đã có tài khoản? <Link to="/">Đăng nhập tại đây</Link>
       </div>
     </div>
   );

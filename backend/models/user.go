@@ -20,9 +20,10 @@ type User struct {
 	ProvinceID    *uint      `json:"province_id"`
 	DistrictID    *uint      `json:"district_id"`
 	WardID        *uint      `json:"ward_id"`
-	AddressDetail *string    `json:"address_detail"`
-	Role          string     `gorm:"not null" json:"role"`
-	IsActive      bool       `gorm:"default:true" json:"is_active"`
+	AddressDetail  *string    `json:"address_detail"`
+	EducationLevel *string    `json:"education_level"`
+	Role           string     `gorm:"not null" json:"role"`
+	IsActive       bool       `gorm:"default:true" json:"is_active"`
 	LastLogin     *time.Time `json:"last_login"`
 	CreatedAt     time.Time  `json:"created_at"`
 	UpdatedAt     time.Time  `json:"updated_at"`

@@ -7,7 +7,6 @@ const api = axios.create({
   },
 });
 
-// Interceptor to attach JWT token to every request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -15,5 +14,18 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      window.dispatchEvent(new Event('auth:unauthorized'));
+      if (window.location.pathname !== '/' && window.location.pathname !== '/register') {
+        window.location.href = '/';
+      }
+    }
+    return Promise.reject(error);
+  },
+);
 
 export default api;
