@@ -8,9 +8,14 @@ import (
 	"EduSoft/database"
 	"EduSoft/middleware"
 	"EduSoft/utils"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"github.com/markbates/goth"
+	"github.com/markbates/goth/providers/github"
+	"github.com/markbates/goth/providers/google"
+	"github.com/markbates/goth/providers/linkedin"
 )
 
 func main() {
@@ -22,6 +27,12 @@ func main() {
 	utils.SeedProvincesAndDistricts()
 
 	log.Println("Skipping GORM AutoMigrate. Database migrations are managed by Flyway (see db/migration/ folder).")
+
+	goth.UseProviders(
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), "http://localhost:8080/api/auth/google/callback"),
+		github.New(os.Getenv("GITHUB_KEY"), os.Getenv("GITHUB_SECRET"), "http://localhost:8080/api/auth/github/callback"),
+		linkedin.New(os.Getenv("LINKEDIN_KEY"), os.Getenv("LINKEDIN_SECRET"), "http://localhost:8080/api/auth/linkedin/callback"),
+	)
 
 	r := gin.Default()
 
@@ -36,6 +47,8 @@ func main() {
 			authGroup.POST("/register", api.Register)
 			authGroup.POST("/login", api.Login)
 			authGroup.POST("/request-teacher", api.RequestTeacherAccount)
+			authGroup.GET("/:provider", api.OauthBegin)
+			authGroup.GET("/:provider/callback", api.OauthCallback)
 			authGroup.GET("/me", middleware.AuthRequired(), api.Me)
 		}
 

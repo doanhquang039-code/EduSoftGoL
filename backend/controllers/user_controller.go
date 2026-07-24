@@ -20,7 +20,7 @@ func GetAllUsers(c *gin.Context) {
 	}
 
 	for i := range users {
-		users[i].Password = ""
+		users[i].Password = nil
 	}
 
 	c.JSON(http.StatusOK, gin.H{"data": users})
@@ -36,7 +36,7 @@ func GetUserByID(c *gin.Context) {
 		return
 	}
 
-	user.Password = ""
+	user.Password = nil
 	c.JSON(http.StatusOK, gin.H{"data": user})
 }
 
@@ -84,7 +84,7 @@ func UpdateUser(c *gin.Context) {
 		return
 	}
 
-	user.Password = ""
+	user.Password = nil
 	c.JSON(http.StatusOK, gin.H{"message": "User updated successfully", "data": user})
 }
 

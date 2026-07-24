@@ -65,7 +65,7 @@ func Register(c *gin.Context) {
 	user := models.User{
 		FullName:       input.FullName,
 		Email:          input.Email,
-		Password:       hashedPassword,
+		Password:       &hashedPassword,
 		Role:           role,
 		EducationLevel: &input.EducationLevel,
 	}
@@ -109,7 +109,7 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	if !security.CheckPasswordHash(input.Password, user.Password) {
+	if user.Password == nil || !security.CheckPasswordHash(input.Password, *user.Password) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	}

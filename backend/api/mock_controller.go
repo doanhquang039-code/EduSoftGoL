@@ -54,7 +54,7 @@ func GenerateMockData(c *gin.Context) {
 		user := models.User{
 			FullName: gofakeit.Name(),
 			Email:    gofakeit.Email(),
-			Password: hashedPassword,
+			Password: &hashedPassword,
 			Role:     "Teacher",
 		}
 		database.DB.Create(&user)
@@ -76,8 +76,8 @@ func GenerateMockData(c *gin.Context) {
 		// Create User
 		user := models.User{
 			FullName: gofakeit.Name(),
-			Email:    gofakeit.Email(),
-			Password: hashedPassword,
+			Email:    fmt.Sprintf("student%d@edusoft.com", i),
+			Password: &hashedPassword,
 			Role:     "Student",
 		}
 		database.DB.Create(&user)

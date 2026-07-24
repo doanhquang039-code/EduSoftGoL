@@ -1,0 +1,3 @@
+ALTER TABLE users ADD COLUMN auth_provider VARCHAR(50);
+ALTER TABLE users ADD COLUMN auth_provider_id VARCHAR(255);
+ALTER TABLE users MODIFY COLUMN password VARCHAR(255) NULL;

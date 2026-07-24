@@ -7,6 +7,7 @@ import Faculties from './pages/Faculties';
 import Classes from './pages/Classes';
 import ExamRooms from './pages/ExamRooms';
 import MockExams from './pages/MockExams';
+import OAuthCallback from './pages/OAuthCallback';
 import AppLayout from './components/AppLayout';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
@@ -48,6 +49,10 @@ function App() {
                 <Register />
               </PublicOnly>
             }
+          />
+          <Route
+            path="/oauth/callback"
+            element={<OAuthCallback />}
           />
           <Route
             element={

@@ -15,6 +15,7 @@ type AuthContextValue = {
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  handleOAuthLogin: (token: string) => void;
   logout: () => void;
   hasPermission: (code: string) => boolean;
 };
@@ -124,6 +125,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }, [persistAuth]);
 
+  const handleOAuthLogin = useCallback((newToken: string) => {
+    // We just set the token. The useEffect will fetch user/role/permissions automatically.
+    localStorage.setItem(STORAGE_TOKEN, newToken);
+    setToken(newToken);
+    setLoading(true); // trigger load
+  }, []);
+
   const logout = useCallback(() => {
     clearAuth();
   }, [clearAuth]);
@@ -138,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, role, permissions, token, loading, login, logout, hasPermission }}
+      value={{ user, role, permissions, token, loading, login, handleOAuthLogin, logout, hasPermission }}
     >
       {children}
     </AuthContext.Provider>

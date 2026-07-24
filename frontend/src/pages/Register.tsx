@@ -202,9 +202,36 @@ export default function Register() {
         </form>
       )}
 
-      <div className="auth-links">
+      <div className="auth-links" style={{ marginTop: '20px' }}>
         Đã có tài khoản? <Link to="/">Đăng nhập tại đây</Link>
+      </div>
+
+      <div style={{ marginTop: '30px', borderTop: '1px solid #ccc', paddingTop: '20px' }}>
+        <p style={{ textAlign: 'center', marginBottom: '10px', color: '#666' }}>Hoặc đăng ký nhanh bằng</p>
+        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+          <a href="http://localhost:8080/api/auth/google" className="oauth-btn" style={oauthBtnStyle}>
+            Google
+          </a>
+          <a href="http://localhost:8080/api/auth/github" className="oauth-btn" style={oauthBtnStyle}>
+            GitHub
+          </a>
+          <a href="http://localhost:8080/api/auth/linkedin" className="oauth-btn" style={oauthBtnStyle}>
+            LinkedIn
+          </a>
+        </div>
       </div>
     </div>
   );
 }
+
+const oauthBtnStyle = {
+  display: 'inline-block',
+  padding: '10px 15px',
+  backgroundColor: '#f1f5f9',
+  color: '#334155',
+  textDecoration: 'none',
+  borderRadius: '4px',
+  fontWeight: 'bold',
+  border: '1px solid #cbd5e1',
+  transition: 'background-color 0.2s'
+};
