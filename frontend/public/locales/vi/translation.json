@@ -1,0 +1,35 @@
+{
+  "landing": {
+    "title": "Hệ sinh thái Quản lý Giáo dục",
+    "subtitle": "Giải pháp số hóa toàn quốc dành cho các trường từ Mầm non, Phổ thông đến Đại học. Kết nối chặt chẽ giữa Sở Giáo dục, Nhà trường, Giáo viên và Học sinh.",
+    "new_badge": "Nền tảng Giáo dục Mới 2026",
+    "comprehensive": "Toàn Diện & Thông Minh",
+    "discover": "Khám Phá Ngay",
+    "features": "Xem Tính Năng",
+    "login": "Đăng Nhập",
+    "register": "Tạo Tài Khoản",
+    "logout": "Đăng Xuất",
+    "dashboard": "Vào Dashboard"
+  },
+  "sidebar": {
+    "dashboard": "Tổng quan",
+    "users": "Người dùng",
+    "faculties": "Khoa / Tổ",
+    "classes": "Lớp học",
+    "exam_rooms": "Phòng thi",
+    "mock_exams": "Đề thi thử",
+    "logout": "Đăng xuất"
+  },
+  "roles": {
+    "SuperAdmin": "Super Admin",
+    "EducationDeptAdmin": "Sở/Phòng GDĐT",
+    "SchoolAdmin": "Quản trị trường",
+    "FacultyDean": "Trưởng khoa",
+    "HomeroomTeacher": "GV Chủ nhiệm",
+    "Teacher": "Giáo viên",
+    "ExamOfficer": "Cán bộ khảo thí",
+    "Student": "Học sinh / SV",
+    "Parent": "Phụ huynh",
+    "OAuthGuest": "Khách (OAuth)"
+  }
+}

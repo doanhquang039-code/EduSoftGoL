@@ -31,14 +31,14 @@ export default function Login() {
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
         <LogIn size={48} color="#38bdf8" />
       </div>
-      <h2 className="auth-title">EduSoft Portal</h2>
-      <p className="auth-subtitle">Welcome back! Please login to your account.</p>
+      <h2 className="auth-title">Cổng Thông Tin EduSoft</h2>
+      <p className="auth-subtitle">Chào mừng bạn trở lại! Vui lòng đăng nhập vào tài khoản.</p>
 
       {error && <div className="error-message">{error}</div>}
 
       <form onSubmit={handleLogin}>
         <div className="input-group">
-          <label>Email Address</label>
+          <label>Địa chỉ Email</label>
           <input
             type="email"
             className="input-field"
@@ -50,7 +50,7 @@ export default function Login() {
         </div>
 
         <div className="input-group">
-          <label>Password</label>
+          <label>Mật khẩu</label>
           <input
             type="password"
             className="input-field"
@@ -62,16 +62,16 @@ export default function Login() {
         </div>
 
         <button type="submit" className="auth-button" disabled={loading}>
-          {loading ? 'Authenticating...' : 'Sign In'}
+          {loading ? 'Đang xác thực...' : 'Đăng Nhập'}
         </button>
       </form>
 
       <div className="auth-links" style={{ marginTop: '20px' }}>
-        Don't have an account? <Link to="/register">Register here</Link>
+        Chưa có tài khoản? <Link to="/register">Đăng ký tại đây</Link>
       </div>
 
       <div style={{ marginTop: '30px', borderTop: '1px solid #ccc', paddingTop: '20px' }}>
-        <p style={{ textAlign: 'center', marginBottom: '10px', color: '#666' }}>Or login with</p>
+        <p style={{ textAlign: 'center', marginBottom: '10px', color: '#666' }}>Hoặc đăng nhập bằng</p>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
           <a href="http://localhost:8080/api/auth/google" className="oauth-btn" style={oauthBtnStyle}>
             Google

@@ -203,7 +203,7 @@ export default function Register() {
       )}
 
       <div className="auth-links" style={{ marginTop: '20px' }}>
-        Đã có tài khoản? <Link to="/">Đăng nhập tại đây</Link>
+        Đã có tài khoản? <Link to="/login">Đăng nhập tại đây</Link>
       </div>
 
       <div style={{ marginTop: '30px', borderTop: '1px solid #ccc', paddingTop: '20px' }}>

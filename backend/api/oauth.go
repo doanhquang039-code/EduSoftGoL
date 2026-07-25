@@ -42,7 +42,7 @@ func OauthCallback(c *gin.Context) {
 	
 	if result.Error != nil {
 		// User does not exist, create a new one
-		role := "Student"
+		role := "OAuthGuest"
 		eduLevel := "Chưa xác định" // Default as discussed
 		
 		if err := services.EnsureRoleExists(role); err != nil {

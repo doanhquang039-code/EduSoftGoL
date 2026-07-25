@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
 import Faculties from './pages/Faculties';
@@ -8,6 +9,10 @@ import Classes from './pages/Classes';
 import ExamRooms from './pages/ExamRooms';
 import MockExams from './pages/MockExams';
 import OAuthCallback from './pages/OAuthCallback';
+import CompleteProfile from './pages/CompleteProfile';
+import MyScores from './pages/student/MyScores';
+import MySchedule from './pages/student/MySchedule';
+import MyClasses from './pages/teacher/MyClasses';
 import AppLayout from './components/AppLayout';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
@@ -36,6 +41,10 @@ function App() {
         <Routes>
           <Route
             path="/"
+            element={<Landing />}
+          />
+          <Route
+            path="/login"
             element={
               <PublicOnly>
                 <Login />
@@ -53,6 +62,14 @@ function App() {
           <Route
             path="/oauth/callback"
             element={<OAuthCallback />}
+          />
+          <Route
+            path="/complete-profile"
+            element={
+              <ProtectedRoute>
+                <CompleteProfile />
+              </ProtectedRoute>
+            }
           />
           <Route
             element={
@@ -99,6 +116,32 @@ function App() {
               element={
                 <ProtectedRoute permission="mock_exams:read">
                   <MockExams />
+                </ProtectedRoute>
+              }
+            />
+            {/* Student Routes */}
+            <Route
+              path="/my-scores"
+              element={
+                <ProtectedRoute>
+                  <MyScores />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-schedule"
+              element={
+                <ProtectedRoute>
+                  <MySchedule />
+                </ProtectedRoute>
+              }
+            />
+            {/* Teacher Routes */}
+            <Route
+              path="/my-classes"
+              element={
+                <ProtectedRoute>
+                  <MyClasses />
                 </ProtectedRoute>
               }
             />

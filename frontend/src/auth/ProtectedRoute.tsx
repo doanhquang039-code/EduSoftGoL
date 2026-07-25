@@ -8,7 +8,7 @@ type ProtectedRouteProps = {
 };
 
 export default function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
-  const { token, loading, hasPermission } = useAuth();
+  const { token, role, loading, hasPermission } = useAuth();
 
   if (loading) {
     return (
@@ -20,6 +20,10 @@ export default function ProtectedRoute({ children, permission }: ProtectedRouteP
 
   if (!token) {
     return <Navigate to="/" replace />;
+  }
+
+  if (role === 'OAuthGuest' && window.location.pathname !== '/complete-profile') {
+    return <Navigate to="/complete-profile" replace />;
   }
 
   if (permission && !hasPermission(permission)) {

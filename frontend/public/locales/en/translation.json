@@ -1,0 +1,35 @@
+{
+  "landing": {
+    "title": "Education Management Ecosystem",
+    "subtitle": "A nationwide digital solution for all levels: K-12 to University. Tightly connecting the Dept of Ed, Schools, Teachers, and Students.",
+    "new_badge": "New Ed Platform 2026",
+    "comprehensive": "Comprehensive & Smart",
+    "discover": "Discover Now",
+    "features": "View Features",
+    "login": "Sign In",
+    "register": "Create Account",
+    "logout": "Log Out",
+    "dashboard": "Go to Dashboard"
+  },
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "faculties": "Faculties",
+    "classes": "Classes",
+    "exam_rooms": "Exam Rooms",
+    "mock_exams": "Mock Exams",
+    "logout": "Logout"
+  },
+  "roles": {
+    "SuperAdmin": "Super Admin",
+    "EducationDeptAdmin": "Dept of Education",
+    "SchoolAdmin": "School Admin",
+    "FacultyDean": "Faculty Dean",
+    "HomeroomTeacher": "Homeroom Teacher",
+    "Teacher": "Teacher",
+    "ExamOfficer": "Exam Officer",
+    "Student": "Student",
+    "Parent": "Parent",
+    "OAuthGuest": "Guest (OAuth)"
+  }
+}

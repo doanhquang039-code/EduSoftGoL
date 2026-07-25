@@ -13,9 +13,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/markbates/goth"
+	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/github"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/linkedin"
+	"github.com/gorilla/sessions"
 )
 
 func main() {
@@ -25,6 +27,14 @@ func main() {
 
 	database.ConnectDB()
 	utils.SeedProvincesAndDistricts()
+
+	// Initialize gothic store properly using loaded ENV variables
+	store := sessions.NewCookieStore([]byte(os.Getenv("SESSION_SECRET")))
+	store.MaxAge(86400 * 30) // 30 days
+	store.Options.Path = "/"
+	store.Options.HttpOnly = true
+	store.Options.Secure = false // Set to true if using HTTPS
+	gothic.Store = store
 
 	log.Println("Skipping GORM AutoMigrate. Database migrations are managed by Flyway (see db/migration/ folder).")
 
@@ -50,12 +60,24 @@ func main() {
 			authGroup.GET("/:provider", api.OauthBegin)
 			authGroup.GET("/:provider/callback", api.OauthCallback)
 			authGroup.GET("/me", middleware.AuthRequired(), api.Me)
+			authGroup.POST("/complete-profile", middleware.AuthRequired(), api.CompleteProfile)
 		}
 
 		adminGroup := apiGroup.Group("/admin")
 		adminGroup.Use(middleware.AuthRequired(), middleware.RequirePermission("admin:mock"))
 		{
 			adminGroup.POST("/generate-mock", api.GenerateMockData)
+		}
+
+		protected := apiGroup.Group("/")
+		protected.Use(middleware.AuthRequired())
+		{
+			// Student Features
+			protected.GET("/student/scores", controllers.GetMyScores)
+			protected.GET("/student/schedule", controllers.GetMySchedule)
+
+			// Teacher Features
+			protected.GET("/teacher/classes", controllers.GetMyClasses)
 		}
 
 		userGroup := apiGroup.Group("/users")

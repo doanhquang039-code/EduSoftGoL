@@ -15,6 +15,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+type CompleteProfileInput struct {
+	Role           string `json:"role" binding:"required"`
+	EducationLevel string `json:"education_level" binding:"required"`
+	Phone          string `json:"phone"`
+}
+
 type RegisterInput struct {
 	FullName       string `json:"full_name" binding:"required"`
 	Email          string `json:"email" binding:"required,email"`
@@ -199,4 +205,66 @@ func RequestTeacherAccount(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Yêu cầu của bạn đã được gửi thành công. Chúng tôi sẽ liên hệ lại sớm nhất."})
+}
+
+func CompleteProfile(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	var input CompleteProfileInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var user models.User
+	if err := database.DB.First(&user, userID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	if user.Role != "OAuthGuest" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Profile already completed"})
+		return
+	}
+
+	if input.Role == "Student" {
+		if err := services.AssignRole(user.ID, "Student"); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to assign role"})
+			return
+		}
+		user.EducationLevel = &input.EducationLevel
+		database.DB.Save(&user)
+
+		// Re-generate token
+		token, _ := security.GenerateJWT(user.ID, "Student")
+		c.JSON(http.StatusOK, gin.H{
+			"message": "Profile updated successfully",
+			"token":   token,
+			"role":    "Student",
+		})
+		return
+	} else if input.Role == "Teacher" {
+		emailData := utils.EmailTemplate{
+			Subject: "Yêu cầu cấp tài khoản Giáo viên (OAuth)",
+			Title:   "Yêu cầu cấp tài khoản Giáo viên",
+			Name:    "Admin",
+			Message: fmt.Sprintf("Có người dùng yêu cầu cấp quyền Giáo viên:\n\nHọ tên: %s\nEmail: %s\nSĐT: %s\nCấp học: %s\n\nNgười dùng này đã đăng nhập qua OAuth.", user.FullName, user.Email, input.Phone, input.EducationLevel),
+		}
+
+		adminEmail := os.Getenv("SMTP_USERNAME")
+		if adminEmail == "" {
+			adminEmail = "doanhquang039@gmail.com"
+		}
+
+		go utils.SendEmail([]string{adminEmail}, emailData)
+
+		c.JSON(http.StatusOK, gin.H{"message": "Teacher request sent. Pending approval."})
+		return
+	}
+
+	c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid role"})
 }
