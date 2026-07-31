@@ -7,7 +7,12 @@ import {
   LayoutDashboard,
   LogOut,
   Users,
-  Globe
+  Globe,
+  Settings,
+  Menu,
+  Calendar,
+  Bell,
+  CreditCard
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import Can from '../auth/Can';
@@ -49,8 +54,12 @@ export default function AppLayout() {
                 Kết quả học tập
               </NavLink>
               <NavLink to="/my-schedule" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
-                <LayoutDashboard size={18} />
+                <Calendar size={18} />
                 Lịch học / thi
+              </NavLink>
+              <NavLink to="/my-tuitions" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+                <CreditCard size={18} />
+                Học phí
               </NavLink>
             </>
           )}
@@ -95,20 +104,25 @@ export default function AppLayout() {
           </Can>
         </nav>
         <div className="sidebar-footer">
-          <div className="sidebar-user" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <strong>{user?.full_name}</strong>
-              <span style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8' }}>
-                {t(`roles.${role}`)}
-              </span>
+          <div className="header-right">
+            <div className="nav-item" style={{ position: 'relative', cursor: 'pointer', marginRight: '1rem' }}>
+              <Bell size={20} />
+              <span style={{ position: 'absolute', top: 5, right: -5, background: 'red', color: 'white', fontSize: '0.6rem', padding: '0.1rem 0.3rem', borderRadius: '10px' }}>3</span>
             </div>
-            <button className="btn-secondary" style={{ padding: '0.2rem 0.4rem', border: 'none', background: 'transparent' }} onClick={toggleLanguage} title="Change Language">
-              <Globe size={18} color="#94a3b8" />
+            <button className="lang-toggle" onClick={() => i18n.changeLanguage('vi')} disabled={i18n.language === 'vi'}>
+              VI
+            </button>
+            <button className="lang-toggle" onClick={() => i18n.changeLanguage('en')} disabled={i18n.language === 'en'}>
+              EN
+            </button>
+            <div className="user-profile">
+              <span className="user-name">{user?.full_name}</span>
+              <span className="user-role">{role}</span>
+            </div>
+            <button className="logout-btn" onClick={handleLogout} title={t('sidebar.logout')}>
+              <LogOut size={20} />
             </button>
           </div>
-          <button type="button" className="logout-btn" onClick={handleLogout}>
-            <LogOut size={16} /> {t('sidebar.logout')}
-          </button>
         </div>
       </aside>
       <main className="app-main">

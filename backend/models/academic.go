@@ -100,3 +100,18 @@ type MockExamSession struct {
 }
 
 func (MockExamSession) TableName() string { return "mock_exam_sessions" }
+
+type Enrollment struct {
+	ID               uint           `gorm:"primaryKey" json:"id"`
+	StudentProfileID uint           `gorm:"not null" json:"student_profile_id"`
+	ClassRoomID      uint           `gorm:"not null" json:"class_room_id"`
+	EnrollmentDate   *time.Time     `json:"enrollment_date"`
+	Status           string         `gorm:"default:Active" json:"status"`
+	CreatedAt        time.Time      `json:"created_at"`
+	UpdatedAt        time.Time      `json:"updated_at"`
+	DeletedAt        gorm.DeletedAt `gorm:"index" json:"-"`
+	
+	StudentProfile   StudentProfile `gorm:"foreignKey:StudentProfileID" json:"student_profile,omitempty"`
+}
+
+func (Enrollment) TableName() string { return "enrollments" }

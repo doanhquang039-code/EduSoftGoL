@@ -12,7 +12,10 @@ import OAuthCallback from './pages/OAuthCallback';
 import CompleteProfile from './pages/CompleteProfile';
 import MyScores from './pages/student/MyScores';
 import MySchedule from './pages/student/MySchedule';
+import TakeMockExam from './pages/student/TakeMockExam';
+import MyTuitions from './pages/student/MyTuitions';
 import MyClasses from './pages/teacher/MyClasses';
+import Gradebook from './pages/teacher/Gradebook';
 import AppLayout from './components/AppLayout';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
@@ -136,12 +139,36 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/my-tuitions"
+              element={
+                <ProtectedRoute>
+                  <MyTuitions />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/take-mock-exam/:id"
+              element={
+                <ProtectedRoute>
+                  <TakeMockExam />
+                </ProtectedRoute>
+              }
+            />
             {/* Teacher Routes */}
             <Route
               path="/my-classes"
               element={
                 <ProtectedRoute>
                   <MyClasses />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teacher/gradebook/:classId"
+              element={
+                <ProtectedRoute>
+                  <Gradebook />
                 </ProtectedRoute>
               }
             />

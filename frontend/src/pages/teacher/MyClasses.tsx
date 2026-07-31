@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../auth/AuthContext';
 import { Users, GraduationCap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function MyClasses() {
   const [classes, setClasses] = useState<any[]>([]);
   const { token } = useAuth();
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     axios.get('http://localhost:8080/api/teacher/classes', {
@@ -39,7 +41,11 @@ export default function MyClasses() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#64748b' }}>
                 <Users size={16} /> Sĩ số tối đa: <strong>{cls.max_students}</strong>
               </div>
-              <button className="btn-primary" style={{ marginTop: '1rem' }}>
+              <button 
+                className="btn-primary" 
+                style={{ marginTop: '1rem' }}
+                onClick={() => navigate(`/teacher/gradebook/${cls.id}`)}
+              >
                 Nhập Điểm (Gradebook)
               </button>
             </div>

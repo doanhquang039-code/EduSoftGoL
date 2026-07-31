@@ -75,9 +75,25 @@ func main() {
 			// Student Features
 			protected.GET("/student/scores", controllers.GetMyScores)
 			protected.GET("/student/schedule", controllers.GetMySchedule)
+			protected.GET("/student/mock-exams/:id", controllers.GetMockExamDetails)
+			protected.POST("/student/mock-exams/submit", controllers.SubmitMockExam)
 
 			// Teacher Features
 			protected.GET("/teacher/classes", controllers.GetMyClasses)
+			protected.GET("/teacher/classes/:id/students", controllers.GetClassStudents)
+			protected.POST("/teacher/scores", controllers.EnterScores)
+
+			// Admin / Officer Features
+			protected.GET("/admin/analytics", controllers.GetDashboardAnalytics)
+			protected.POST("/exams/auto-seat", controllers.AutoSeat)
+
+			// Finance Features
+			protected.GET("/student/tuitions", controllers.GetMyTuitions)
+			protected.POST("/student/tuitions/:id/pay", controllers.PayTuition)
+			
+			// Notification Features
+			protected.GET("/notifications", controllers.GetMyNotifications)
+			protected.POST("/notifications/broadcast", controllers.BroadcastNotification)
 		}
 
 		userGroup := apiGroup.Group("/users")

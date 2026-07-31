@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import Can from '../auth/Can';
 
@@ -23,7 +25,18 @@ const MODULES = [
 ];
 
 export default function Dashboard() {
-  const { user, role, permissions } = useAuth();
+  const { user, token, role, permissions } = useAuth();
+  const [stats, setStats] = useState<any>(null);
+
+  useEffect(() => {
+    if (['SuperAdmin', 'SchoolAdmin', 'ExamOfficer', 'EducationDeptAdmin'].includes(role || '')) {
+      axios.get('http://localhost:8080/api/admin/analytics', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => setStats(res.data))
+      .catch(console.error);
+    }
+  }, [role, token]);
 
   return (
     <div className="page">
@@ -55,6 +68,26 @@ export default function Dashboard() {
           </Can>
         ))}
       </section>
+
+      {stats && (
+        <div className="panel" style={{ marginTop: '2rem' }}>
+          <h3 style={{ marginBottom: '1rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem' }}>Thống kê Toàn hệ thống (Analytics)</h3>
+          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+            <div style={{ background: '#f8fafc', padding: '1.5rem', borderRadius: '12px', flex: 1, minWidth: '200px', textAlign: 'center' }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#3b82f6' }}>{stats.total_users}</div>
+              <div style={{ color: '#64748b' }}>Người dùng</div>
+            </div>
+            <div style={{ background: '#f8fafc', padding: '1.5rem', borderRadius: '12px', flex: 1, minWidth: '200px', textAlign: 'center' }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#10b981' }}>{stats.total_schools}</div>
+              <div style={{ color: '#64748b' }}>Trường học</div>
+            </div>
+            <div style={{ background: '#f8fafc', padding: '1.5rem', borderRadius: '12px', flex: 1, minWidth: '200px', textAlign: 'center' }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#8b5cf6' }}>{stats.total_exams}</div>
+              <div style={{ color: '#64748b' }}>Đề thi thử</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="panel">
         <h3 style={{ marginBottom: '0.75rem' }}>Permissions của bạn</h3>

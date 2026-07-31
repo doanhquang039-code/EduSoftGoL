@@ -37,3 +37,49 @@ func GetMySchedule(c *gin.Context) {
 		},
 	})
 }
+
+// GetMockExamDetails fetches mock exam details and sample questions
+func GetMockExamDetails(c *gin.Context) {
+	examID := c.Param("id")
+	var exam models.MockExam
+	if err := database.DB.First(&exam, examID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Exam not found"})
+		return
+	}
+
+	// Generate some dummy questions for demonstration
+	questions := []map[string]interface{}{
+		{
+			"id": 1,
+			"text": "Đâu là tên viết tắt của Tổ chức Y tế Thế giới?",
+			"options": []string{"WTO", "WHO", "UNICEF", "UNESCO"},
+		},
+		{
+			"id": 2,
+			"text": "1 + 1 = ?",
+			"options": []string{"1", "2", "3", "4"},
+		},
+		{
+			"id": 3,
+			"text": "Thủ đô của Việt Nam là?",
+			"options": []string{"Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Huế"},
+		},
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"exam":      exam,
+		"questions": questions,
+	})
+}
+
+// SubmitMockExam handles mock exam submission
+func SubmitMockExam(c *gin.Context) {
+	// In a real app, we would validate answers against a database of correct answers
+	// and record the score in the exam_scores table.
+	// For this prototype, we'll just return a random high score.
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Nộp bài thành công!",
+		"score":   8.5,
+		"total":   10.0,
+	})
+}

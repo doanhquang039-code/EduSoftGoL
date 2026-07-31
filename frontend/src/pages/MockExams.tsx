@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../auth/AuthContext';
 import Can from '../auth/Can';
@@ -19,7 +20,8 @@ const DEFAULT_SCHOOL_ID = 1;
 const LEVELS = ['Primary', 'Secondary', 'HighSchool', 'University'];
 
 export default function MockExams() {
-  const { hasPermission } = useAuth();
+  const { hasPermission, role } = useAuth();
+  const navigate = useNavigate();
   const [items, setItems] = useState<MockExam[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -87,6 +89,16 @@ export default function MockExams() {
     }
   };
 
+  const autoSeat = async (id: number) => {
+    try {
+      await api.post('/exams/auto-seat', { mock_exam_id: id });
+      alert('Tự động xếp phòng thi thành công!');
+      loadExams();
+    } catch (err: any) {
+      alert(err.response?.data?.error || 'Failed to auto seat');
+    }
+  };
+
   return (
     <div className="page">
       <header className="page-header">
@@ -141,7 +153,7 @@ export default function MockExams() {
                 <th>Thời gian</th>
                 <th>Câu</th>
                 <th>Trạng thái</th>
-                {canWrite && <th></th>}
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -153,18 +165,38 @@ export default function MockExams() {
                   <td>{item.duration_minutes}’</td>
                   <td>{item.total_questions}</td>
                   <td><span className={`badge ${item.status === 'Published' ? 'ok' : ''}`}>{item.status}</span></td>
-                  {canWrite && (
-                    <td className="row-actions">
-                      {item.status !== 'Published' && (
-                        <button type="button" className="link-btn" onClick={() => publish(item.id)}>
-                          Publish
+                  <td className="row-actions">
+                    {canWrite && (
+                      <>
+                        {item.status !== 'Published' && (
+                          <button type="button" className="link-btn" onClick={() => publish(item.id)}>
+                            Publish
+                          </button>
+                        )}
+                        <button type="button" className="link-btn danger" onClick={() => onDelete(item.id)}>
+                          Xóa
                         </button>
-                      )}
-                      <button type="button" className="link-btn danger" onClick={() => onDelete(item.id)}>
-                        Xóa
+                      </>
+                    )}
+                    {role === 'ExamOfficer' && (
+                      <button 
+                        className="btn-secondary" 
+                        style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', marginLeft: '0.5rem' }}
+                        onClick={() => autoSeat(item.id)}
+                      >
+                        Xếp Phòng
                       </button>
-                    </td>
-                  )}
+                    )}
+                    {(role === 'Student' || role === 'Parent') && item.status === 'Published' && (
+                      <button 
+                        className="auth-button" 
+                        style={{ padding: '0.25rem 0.75rem', fontSize: '0.875rem' }}
+                        onClick={() => navigate(`/take-mock-exam/${item.id}`)}
+                      >
+                        Thi Ngay
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
