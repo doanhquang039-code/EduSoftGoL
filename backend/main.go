@@ -94,6 +94,9 @@ func main() {
 			// Notification Features
 			protected.GET("/notifications", controllers.GetMyNotifications)
 			protected.POST("/notifications/broadcast", controllers.BroadcastNotification)
+
+			// AI Features
+			protected.POST("/ai/chat", controllers.ChatAI)
 		}
 
 		userGroup := apiGroup.Group("/users")

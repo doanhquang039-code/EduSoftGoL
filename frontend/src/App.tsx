@@ -16,6 +16,11 @@ import TakeMockExam from './pages/student/TakeMockExam';
 import MyTuitions from './pages/student/MyTuitions';
 import MyClasses from './pages/teacher/MyClasses';
 import Gradebook from './pages/teacher/Gradebook';
+import TuitionManager from './pages/admin/TuitionManager';
+import NotificationsManager from './pages/admin/NotificationsManager';
+import ImportExport from './pages/admin/ImportExport';
+import EduAI from './pages/EduAI';
+import DirectMessages from './pages/DirectMessages';
 import AppLayout from './components/AppLayout';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
@@ -87,6 +92,46 @@ function App() {
               element={
                 <ProtectedRoute permission="users:read">
                   <Users />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/tuitions"
+              element={
+                <ProtectedRoute>
+                  <TuitionManager />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/import-export"
+              element={
+                <ProtectedRoute>
+                  <ImportExport />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/edu-ai"
+              element={
+                <ProtectedRoute>
+                  <EduAI />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/messages"
+              element={
+                <ProtectedRoute>
+                  <DirectMessages />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsManager />
                 </ProtectedRoute>
               }
             />

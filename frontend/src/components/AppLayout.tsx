@@ -12,7 +12,10 @@ import {
   Menu,
   Calendar,
   Bell,
-  CreditCard
+  CreditCard,
+  Bot,
+  MessageSquare,
+  FileSpreadsheet
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import Can from '../auth/Can';
@@ -44,6 +47,16 @@ export default function AppLayout() {
           <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
             <LayoutDashboard size={18} />
             {t('sidebar.dashboard')}
+          </NavLink>
+
+          <NavLink to="/edu-ai" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')} style={{ background: 'linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%)', color: 'white' }}>
+            <Bot size={18} />
+            Hỏi EduAI
+          </NavLink>
+
+          <NavLink to="/messages" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+            <MessageSquare size={18} />
+            Tin nhắn
           </NavLink>
 
           {/* Student Menus */}
@@ -78,6 +91,21 @@ export default function AppLayout() {
               {t('sidebar.users')}
             </NavLink>
           </Can>
+
+          {/* Admin Finance Menu */}
+          {(role === 'SuperAdmin' || role === 'SchoolAdmin') && (
+            <>
+              <NavLink to="/admin/tuitions" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+                <CreditCard size={18} />
+                Quản lý Tài chính
+              </NavLink>
+              <NavLink to="/admin/import-export" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+                <FileSpreadsheet size={18} />
+                Import / Export
+              </NavLink>
+            </>
+          )}
+
           <Can permission="faculties:read">
             <NavLink to="/faculties" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
               <Building2 size={18} />
@@ -105,10 +133,10 @@ export default function AppLayout() {
         </nav>
         <div className="sidebar-footer">
           <div className="header-right">
-            <div className="nav-item" style={{ position: 'relative', cursor: 'pointer', marginRight: '1rem' }}>
+            <Link to="/notifications" className="nav-item" style={{ position: 'relative', cursor: 'pointer', marginRight: '1rem', color: 'inherit', textDecoration: 'none' }}>
               <Bell size={20} />
               <span style={{ position: 'absolute', top: 5, right: -5, background: 'red', color: 'white', fontSize: '0.6rem', padding: '0.1rem 0.3rem', borderRadius: '10px' }}>3</span>
-            </div>
+            </Link>
             <button className="lang-toggle" onClick={() => i18n.changeLanguage('vi')} disabled={i18n.language === 'vi'}>
               VI
             </button>
