@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../auth/AuthContext';
-import { Save, ArrowLeft, Users } from 'lucide-react';
+import { Save, ArrowLeft } from 'lucide-react';
 
 export default function Gradebook() {
   const { classId } = useParams();

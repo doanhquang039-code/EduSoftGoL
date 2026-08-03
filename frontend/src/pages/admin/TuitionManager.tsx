@@ -1,12 +1,6 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useAuth } from '../../auth/AuthContext';
 import { CreditCard, Plus, Download } from 'lucide-react';
 
 export default function TuitionManager() {
-  const [tuitions, setTuitions] = useState<any[]>([]);
-  const { token } = useAuth();
-  
   // Note: For a real app, you would have a GET /api/finance/tuitions for Admin
   // For this prototype, we'll just mock the view of all tuitions.
   

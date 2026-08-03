@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../auth/AuthContext';
-import { BellRing, Send, CheckCircle } from 'lucide-react';
+import { BellRing, Send } from 'lucide-react';
 
 export default function NotificationsManager() {
   const [notifications, setNotifications] = useState<any[]>([]);

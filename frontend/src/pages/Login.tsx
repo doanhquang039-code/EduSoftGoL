@@ -69,6 +69,9 @@ export default function Login() {
       <div className="auth-links" style={{ marginTop: '20px' }}>
         Chưa có tài khoản? <Link to="/register">Đăng ký tại đây</Link>
       </div>
+      <div style={{ textAlign: 'center', marginTop: '10px' }}>
+        <Link to="/forgot-password" style={{ fontSize: '0.85rem', color: '#64748b' }}>Quên mật khẩu?</Link>
+      </div>
 
       <div style={{ marginTop: '30px', borderTop: '1px solid #ccc', paddingTop: '20px' }}>
         <p style={{ textAlign: 'center', marginBottom: '10px', color: '#666' }}>Hoặc đăng nhập bằng</p>

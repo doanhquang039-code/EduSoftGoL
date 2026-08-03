@@ -15,7 +15,7 @@ export default function EduAI() {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {

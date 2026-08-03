@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../api/axios';
 
 export default function Register() {
@@ -30,8 +31,8 @@ export default function Register() {
         password, 
         education_level: educationLevel 
       });
-      alert('Đăng ký thành công! Vui lòng đăng nhập.');
-      navigate('/');
+      toast.success('Đăng ký thành công! Vui lòng kiểm tra email để xác minh tài khoản.');
+      navigate('/login');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Đăng ký thất bại. Vui lòng thử lại.');
     } finally {

@@ -21,9 +21,15 @@ import NotificationsManager from './pages/admin/NotificationsManager';
 import ImportExport from './pages/admin/ImportExport';
 import EduAI from './pages/EduAI';
 import DirectMessages from './pages/DirectMessages';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import NotFound from './pages/NotFound';
+import ProfileEdit from './pages/ProfileEdit';
+import TeacherRequests from './pages/admin/TeacherRequests';
 import AppLayout from './components/AppLayout';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
+import { Toaster } from 'react-hot-toast';
 
 function PublicOnly({ children }: { children: React.ReactNode }) {
   const { token, loading } = useAuth();
@@ -45,6 +51,7 @@ function PublicOnly({ children }: { children: React.ReactNode }) {
 function App() {
   return (
     <AuthProvider>
+      <Toaster position="top-right" />
       <Router>
         <Routes>
           <Route
@@ -70,6 +77,28 @@ function App() {
           <Route
             path="/oauth/callback"
             element={<OAuthCallback />}
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <PublicOnly>
+                <ForgotPassword />
+              </PublicOnly>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={<ResetPassword />}
+          />
+          <Route
+            path="/verify-email"
+            element={
+              <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ background: 'white', padding: '2rem', borderRadius: '16px', textAlign: 'center' }}>
+                  <p>Đang xác minh email... Vui lòng đăng nhập để sử dụng hệ thống.</p>
+                </div>
+              </div>
+            }
           />
           <Route
             path="/complete-profile"
@@ -217,7 +246,24 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfileEdit />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/teacher-requests"
+              element={
+                <ProtectedRoute>
+                  <TeacherRequests />
+                </ProtectedRoute>
+              }
+            />
           </Route>
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
     </AuthProvider>

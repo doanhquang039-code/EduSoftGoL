@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { UserCheck } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../auth/AuthContext';
+import toast from 'react-hot-toast';
 
 export default function CompleteProfile() {
   const [role, setRole] = useState<'Student' | 'Teacher'>('Student');
@@ -36,19 +37,22 @@ export default function CompleteProfile() {
       });
       
       if (role === 'Student') {
-        alert('Cập nhật hồ sơ thành công! Đang chuyển hướng...');
+        toast.success('Cập nhật hồ sơ thành công! Đang chuyển hướng...');
         // Update token to get new role
         handleOAuthLogin(data.token);
         window.location.href = '/dashboard';
       } else {
         setMessage('Yêu cầu đã được gửi. Bạn sẽ được đăng xuất để chờ duyệt.');
+        toast.success('Yêu cầu đã được gửi. Bạn sẽ được đăng xuất để chờ duyệt.');
         setTimeout(() => {
           logout();
           navigate('/');
         }, 3000);
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Cập nhật thất bại. Vui lòng thử lại.');
+      const errorMessage = err.response?.data?.error || 'Cập nhật thất bại. Vui lòng thử lại.';
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../auth/AuthContext';
 import Can from '../auth/Can';
+import toast from 'react-hot-toast';
 
 type MockExam = {
   id: number;
@@ -92,10 +93,10 @@ export default function MockExams() {
   const autoSeat = async (id: number) => {
     try {
       await api.post('/exams/auto-seat', { mock_exam_id: id });
-      alert('Tự động xếp phòng thi thành công!');
-      loadExams();
+      toast.success('Tự động xếp phòng thi thành công!');
+      load();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to auto seat');
+      toast.error(err.response?.data?.error || 'Failed to auto seat');
     }
   };
 

@@ -57,10 +57,14 @@ func main() {
 			authGroup.POST("/register", api.Register)
 			authGroup.POST("/login", api.Login)
 			authGroup.POST("/request-teacher", api.RequestTeacherAccount)
+			authGroup.POST("/forgot-password", api.ForgotPassword)
+			authGroup.POST("/reset-password", api.ResetPassword)
+			authGroup.GET("/verify-email", api.VerifyEmail)
 			authGroup.GET("/:provider", api.OauthBegin)
 			authGroup.GET("/:provider/callback", api.OauthCallback)
 			authGroup.GET("/me", middleware.AuthRequired(), api.Me)
 			authGroup.POST("/complete-profile", middleware.AuthRequired(), api.CompleteProfile)
+			authGroup.POST("/change-password", middleware.AuthRequired(), api.ChangePassword)
 		}
 
 		adminGroup := apiGroup.Group("/admin")
@@ -86,6 +90,14 @@ func main() {
 			// Admin / Officer Features
 			protected.GET("/admin/analytics", controllers.GetDashboardAnalytics)
 			protected.POST("/exams/auto-seat", controllers.AutoSeat)
+
+			// Admin: Teacher Requests
+			protected.GET("/admin/teacher-requests", controllers.ListTeacherRequests)
+			protected.POST("/admin/teacher-requests/:id/approve", controllers.ApproveTeacherRequest)
+			protected.POST("/admin/teacher-requests/:id/reject", controllers.RejectTeacherRequest)
+
+			// User: Profile Update
+			protected.PUT("/users/me", controllers.UpdateMyProfile)
 
 			// Finance Features
 			protected.GET("/student/tuitions", controllers.GetMyTuitions)

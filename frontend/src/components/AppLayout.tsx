@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, Link, Navigate } from 'react-router-dom';
 import {
   BookOpen,
   Building2,
@@ -7,33 +7,28 @@ import {
   LayoutDashboard,
   LogOut,
   Users,
-  Globe,
-  Settings,
-  Menu,
   Calendar,
   Bell,
   CreditCard,
   Bot,
   MessageSquare,
-  FileSpreadsheet
+  FileSpreadsheet,
+  UserCircle
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import Can from '../auth/Can';
 import { useTranslation } from 'react-i18next';
 
 export default function AppLayout() {
-  const { user, role, logout } = useAuth();
+  const { user, role, logout, token } = useAuth();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+
+  if (!token) return <Navigate to="/login" replace />;
 
   const handleLogout = () => {
     logout();
     navigate('/');
-  };
-
-  const toggleLanguage = () => {
-    const newLang = i18n.language === 'vi' ? 'en' : 'vi';
-    i18n.changeLanguage(newLang);
   };
 
   return (
@@ -103,6 +98,10 @@ export default function AppLayout() {
                 <FileSpreadsheet size={18} />
                 Import / Export
               </NavLink>
+              <NavLink to="/admin/teacher-requests" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
+                <ClipboardList size={18} />
+                Duyệt Giáo viên
+              </NavLink>
             </>
           )}
 
@@ -133,6 +132,9 @@ export default function AppLayout() {
         </nav>
         <div className="sidebar-footer">
           <div className="header-right">
+            <Link to="/profile" className="nav-item" style={{ cursor: 'pointer', color: 'inherit', textDecoration: 'none' }} title="Hồ sơ">
+              <UserCircle size={22} />
+            </Link>
             <Link to="/notifications" className="nav-item" style={{ position: 'relative', cursor: 'pointer', marginRight: '1rem', color: 'inherit', textDecoration: 'none' }}>
               <Bell size={20} />
               <span style={{ position: 'absolute', top: 5, right: -5, background: 'red', color: 'white', fontSize: '0.6rem', padding: '0.1rem 0.3rem', borderRadius: '10px' }}>3</span>
