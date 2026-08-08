@@ -1,43 +1,72 @@
 package controllers
 
 import (
+	"context"
+	"log"
 	"net/http"
-	"strings"
-	"time"
+	"os"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/generative-ai-go/genai"
+	"google.golang.org/api/option"
 )
 
-type ChatRequest struct {
-	Message string `json:"message"`
+type AIChatRequest struct {
+	Message string `json:"message" binding:"required"`
 }
 
-// ChatAI handles AI chatbot requests (mocked)
+// ChatAI handles AI chatbot requests using Google Gemini API
 func ChatAI(c *gin.Context) {
-	var req ChatRequest
+	var req AIChatRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request format"})
 		return
 	}
 
-	msg := strings.ToLower(req.Message)
-	var response string
-
-	// Simple keyword-based mock AI logic
-	if strings.Contains(msg, "chào") || strings.Contains(msg, "hello") {
-		response = "Chào bạn! Mình là EduAI, trợ lý học tập trực tuyến của hệ thống EduSoft. Mình có thể giúp gì cho bạn hôm nay?"
-	} else if strings.Contains(msg, "điểm") || strings.Contains(msg, "score") {
-		response = "Để xem điểm, bạn hãy truy cập vào mục 'Kết quả học tập' ở Menu bên trái nhé. Hệ thống sẽ hiển thị chi tiết các bài kiểm tra và điểm trung bình của bạn."
-	} else if strings.Contains(msg, "toán") || strings.Contains(msg, "math") {
-		response = "Toán học rất thú vị! Công thức tính diện tích hình tròn là S = π * R^2. Bạn đang học phần Đại số hay Hình học vậy?"
-	} else if strings.Contains(msg, "xin cảm ơn") || strings.Contains(msg, "thank") {
-		response = "Không có gì! Luôn sẵn sàng hỗ trợ bạn. Chúc bạn học tốt! 🚀"
-	} else {
-		response = "Cảm ơn câu hỏi của bạn! Do mình đang ở phiên bản Demo nên chưa thể kết nối tới cơ sở dữ liệu tri thức đầy đủ. Nhưng mình hiểu bạn đang hỏi về: \"" + req.Message + "\". Bạn hãy thử hỏi những câu đơn giản hơn nhé!"
+	apiKey := os.Getenv("GEMINI_API_KEY")
+	if apiKey == "" {
+		log.Println("GEMINI_API_KEY is not set. Using fallback response.")
+		c.JSON(http.StatusOK, gin.H{
+			"reply": "Hệ thống AI hiện chưa được cấu hình API Key. Vui lòng liên hệ Admin để cấu hình `GEMINI_API_KEY` trong biến môi trường (Backend).",
+		})
+		return
 	}
 
-	// Simulate AI processing delay
-	time.Sleep(1 * time.Second)
+	ctx := context.Background()
+	client, err := genai.NewClient(ctx, option.WithAPIKey(apiKey))
+	if err != nil {
+		log.Printf("Failed to create GenAI client: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to connect to AI service"})
+		return
+	}
+	defer client.Close()
 
-	c.JSON(http.StatusOK, gin.H{"reply": response})
+	model := client.GenerativeModel("gemini-1.5-flash")
+	model.SystemInstruction = &genai.Content{
+		Parts: []genai.Part{
+			genai.Text("Bạn là một trợ lý ảo tên là EduAI, được phát triển để hỗ trợ học sinh, sinh viên và giáo viên trong hệ thống phần mềm giáo dục EduSoft. Bạn hãy trả lời thân thiện, súc tích và chính xác bằng tiếng Việt. Hãy dùng định dạng Markdown để câu trả lời dễ đọc hơn."),
+		},
+	}
+
+	resp, err := model.GenerateContent(ctx, genai.Text(req.Message))
+	if err != nil {
+		log.Printf("Failed to generate content: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "AI failed to respond"})
+		return
+	}
+
+	var replyText string
+	if len(resp.Candidates) > 0 && len(resp.Candidates[0].Content.Parts) > 0 {
+		if txt, ok := resp.Candidates[0].Content.Parts[0].(genai.Text); ok {
+			replyText = string(txt)
+		}
+	}
+
+	if replyText == "" {
+		replyText = "Xin lỗi, tôi không thể trả lời câu hỏi này lúc này."
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"reply": replyText,
+	})
 }

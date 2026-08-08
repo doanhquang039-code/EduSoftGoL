@@ -7,6 +7,7 @@ import (
 	"EduSoft/controllers"
 	"EduSoft/database"
 	"EduSoft/middleware"
+	"EduSoft/services"
 	"EduSoft/utils"
 	"os"
 
@@ -37,6 +38,11 @@ func main() {
 	gothic.Store = store
 
 	log.Println("Skipping GORM AutoMigrate. Database migrations are managed by Flyway (see db/migration/ folder).")
+
+	// Initialize Chat Hub
+	services.InitChatHub()
+
+	// Setup Routes
 
 	goth.UseProviders(
 		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), "http://localhost:8080/api/auth/google/callback"),
@@ -87,6 +93,16 @@ func main() {
 			protected.GET("/teacher/classes/:id/students", controllers.GetClassStudents)
 			protected.POST("/teacher/scores", controllers.EnterScores)
 
+			// Chat Routes
+			chat := apiGroup.Group("/chat")
+			chat.Use(middleware.AuthRequired())
+			{
+				// WebSockets requires the token to be passed, which is supported by AuthRequired if it checks query params
+				chat.GET("/ws", controllers.ServeWS)
+				chat.GET("/history/:userId", controllers.GetChatHistory)
+				chat.GET("/contacts", controllers.GetChatContacts)
+			}
+
 			// Admin / Officer Features
 			protected.GET("/admin/analytics", controllers.GetDashboardAnalytics)
 			protected.POST("/exams/auto-seat", controllers.AutoSeat)
@@ -109,6 +125,10 @@ func main() {
 
 			// AI Features
 			protected.POST("/ai/chat", controllers.ChatAI)
+            
+			// Import/Export Features
+			protected.POST("/admin/import/students", controllers.ImportStudents)
+			protected.GET("/admin/export/students", controllers.ExportStudents)
 		}
 
 		userGroup := apiGroup.Group("/users")

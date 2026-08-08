@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import { Send, Bot, User, Sparkles } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 interface ChatMessage {
   id: number;
@@ -64,8 +65,8 @@ export default function EduAI() {
             <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: m.sender === 'user' ? '#f1f5f9' : '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               {m.sender === 'user' ? <User size={20} color="#475569" /> : <Bot size={20} color="#3b82f6" />}
             </div>
-            <div style={{ maxWidth: '70%', background: m.sender === 'user' ? '#3b82f6' : 'white', color: m.sender === 'user' ? 'white' : '#1e293b', padding: '1rem 1.25rem', borderRadius: '16px', borderTopRightRadius: m.sender === 'user' ? 0 : '16px', borderTopLeftRadius: m.sender === 'ai' ? 0 : '16px', boxShadow: '0 2px 4px rgb(0 0 0 / 0.05)', border: m.sender === 'ai' ? '1px solid #e2e8f0' : 'none', lineHeight: '1.6' }}>
-              {m.text}
+            <div className="markdown-body" style={{ maxWidth: '70%', background: m.sender === 'user' ? '#3b82f6' : 'white', color: m.sender === 'user' ? 'white' : '#1e293b', padding: '1rem 1.25rem', borderRadius: '16px', borderTopRightRadius: m.sender === 'user' ? 0 : '16px', borderTopLeftRadius: m.sender === 'ai' ? 0 : '16px', boxShadow: '0 2px 4px rgb(0 0 0 / 0.05)', border: m.sender === 'ai' ? '1px solid #e2e8f0' : 'none', lineHeight: '1.6' }}>
+              {m.sender === 'ai' ? <ReactMarkdown>{m.text}</ReactMarkdown> : m.text}
             </div>
           </div>
         ))}
